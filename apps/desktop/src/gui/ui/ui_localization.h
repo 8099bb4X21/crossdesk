@@ -176,6 +176,9 @@ inline int ApplyMainWindowStrings(
   strings.set_slint_backend_hint(Text(localization::slint_backend_hint[language]));
   strings.set_desktop_rate_control(Text(localization::desktop_rate_control[language]));
   strings.set_desktop_rate_control_hint(Text(localization::desktop_rate_control_hint[language]));
+  strings.set_debug_log(Text(localization::Literal("写入调试日志", language)));
+  strings.set_debug_log_hint(Text(localization::Literal(
+      "把详细诊断信息写入日志文件；关闭时会一并清空已有日志。", language)));
   strings.set_clipboard_sync(Text(localization::clipboard_sync[language]));
   strings.set_clipboard_sync_hint(Text(localization::clipboard_sync_hint[language]));
   strings.set_pause_video_when_minimized(

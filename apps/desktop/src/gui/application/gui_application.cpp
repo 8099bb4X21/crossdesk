@@ -145,6 +145,20 @@ namespace {
 
 using namespace std::chrono_literals;
 
+void ApplyDebugLogSetting(bool enabled, bool clear_logs) {
+  SetDebugLogEnabled(enabled);
+  // MiniRTC has no level-only setter; ConfigureLogging rebuilds its sinks for
+  // the requested level and keeps the file output when no callback is given.
+  const auto level = enabled ? MiniRtcLogDebug : MiniRtcLogInfo;
+  MiniRtcConfigureLogging(level, nullptr, nullptr);
+  if (!enabled && clear_logs) {
+    // Release MiniRTC's file sink so its log can be removed, then reopen it.
+    MiniRtcConfigureLogging(MiniRtcLogOff, nullptr, nullptr);
+    ClearLogFiles();
+    MiniRtcConfigureLogging(MiniRtcLogInfo, nullptr, nullptr);
+  }
+}
+
 std::optional<MouseFlag> PointerButtonFlag(int button, bool down) {
   using Button = slint::PointerEventButton;
   switch (static_cast<Button>(button)) {
@@ -2360,6 +2374,11 @@ int GuiApplication::Run(bool login_launch) {
   InitializeModules();
   update_checker_ = std::make_unique<UpdateChecker>(CROSSDESK_VERSION,
       [this] { return CheckUpdateViaProxy(config_center_->GetUpdateProxy()); });
+#if defined(CROSSDESK_NO_UPDATE_CHECK) && CROSSDESK_NO_UPDATE_CHECK
+  // This build removes update checks and update prompts entirely.
+  update_checker_->Disable();
+#endif
+  ApplyDebugLogSetting(config_center_->IsDebugLogEnabled(), false);
 #if CROSSDESK_HAS_UPDATER
   updater_ = std::make_unique<updater::Controller>(path_manager_->GetCachePath());
 #endif
@@ -2739,9 +2758,14 @@ void GuiApplication::InitializeUi() {
     LOG_WARN("Could not install the window keyboard message hook");
   }
 #endif
+#if defined(CROSSDESK_NO_UPDATE_CHECK) && CROSSDESK_NO_UPDATE_CHECK
+  // Update and "what's new" prompts are removed in this build.
+  ui_->main->set_release_welcome_pending(false);
+#else
   const auto last_presented = config_center_->GetLastPresentedRelease();
   ui_->main->set_release_welcome_pending(
       last_presented.empty() || IsNewerVersion(last_presented, CROSSDESK_VERSION));
+#endif
 #if defined(__APPLE__)
   SetMacStreamImmersiveFullscreen(config_center_->IsMacosImmersiveFullscreenEnabled());
   ui_->video_scheduler.Start([this](double queued_ms) {
@@ -3061,6 +3085,10 @@ void GuiApplication::ResetSettingsUi(bool gallery_window) {
                                  config_center_->AutoInstallUpdates());
 #endif
   main->set_desktop_realtime_rate_control(config_center_->IsDesktopRealtimeRateControlEnabled());
+  main->set_debug_log(config_center_->IsDebugLogEnabled());
+#if defined(CROSSDESK_NO_UPDATE_CHECK) && CROSSDESK_NO_UPDATE_CHECK
+  main->set_update_check_visible(false);
+#endif
   main->set_clipboard_sync_enabled(config_center_->IsClipboardSyncEnabled());
   main->set_pause_video_when_minimized(config_center_->IsPauseVideoWhenMinimized());
   main->set_mute_local_audio_available(SpeakerCapturer::SupportsMutedOutput());
@@ -6085,6 +6113,11 @@ void GuiApplication::SyncMainWindow() {
     main->set_signal_tls_error(signal_status_ ==
                                     MiniRtcSignalTlsCertError);
     main->set_update_available(update_available_);
+#if defined(CROSSDESK_NO_UPDATE_CHECK) && CROSSDESK_NO_UPDATE_CHECK
+    // Keep the "Check for updates" action out of both window instances.
+    for (const auto& window : {ui_->main, ui_->wall})
+      window->set_update_check_visible(false);
+#endif
     switch (update_checker_->status()) {
       case UpdateChecker::Status::Idle:
         main->set_update_check_status(ui::UpdateCheckStatus::Idle);
@@ -8254,12 +8287,18 @@ void GuiApplication::SyncStreamWindow(StreamView& view) {
     if (props->net_traffic_stats_button_pressed_) remote_version = props->remote_app_version_;
     wayland_share_ended = props->wayland_share_ended_;
     // Wait for host_info: a version still in transit is not a legacy peer.
+#if defined(CROSSDESK_NO_UPDATE_CHECK) && CROSSDESK_NO_UPDATE_CHECK
+    // Update prompts are removed, including the "upgrade the remote client"
+    // banner, for unknown and older peers alike.
+    remote_update_available = false;
+#else
     if (props->remote_host_info_received_ && !props->remote_update_dismissed_) {
       remote_update_available = props->remote_app_version_.empty() ||
           (update_checker_->latest() &&
            AvailableAppUpdate(props->remote_app_version_,
                               *update_checker_->latest()).has_value());
     }
+#endif
   }
   stream->set_automatic_disconnect_lock(lock_policy == true);
   stream->set_manual_disconnect_lock(lock_policy == false && !props->view_only_);
@@ -10756,6 +10795,18 @@ bool GuiApplication::PersistSettingsFromUi(bool gallery_window) {
     main->set_settings_save_error(UiText(localization::Literal(
         "保存失败，请重试", localization_language_index_)));
     return false;
+  }
+  {
+    const bool debug_log = main->get_debug_log();
+    const bool debug_log_changed = debug_log != config_center_->IsDebugLogEnabled();
+    if (config_center_->SetDebugLog(debug_log) != 0) {
+      if (wall_changed) previous_wall.Save(shared_wall_path);
+      main->set_settings_save_error(UiText(localization::Literal(
+          "保存失败，请重试", localization_language_index_)));
+      return false;
+    }
+    // Turning debug logging off clears the logs collected while it was on.
+    ApplyDebugLogSetting(debug_log, debug_log_changed);
   }
   if (config_center_->SetPauseVideoWhenMinimized(main->get_pause_video_when_minimized()) != 0) {
     if (wall_changed && !previous_wall.Save(shared_wall_path))

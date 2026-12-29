@@ -26,6 +26,14 @@ void InitLogger(const std::filesystem::path& log_dir,
 
 std::shared_ptr<spdlog::logger> get_logger();
 
+// Runtime debug switch. DEBUG statements are compiled in and silenced here
+// unless enabled.
+void SetDebugLogEnabled(bool enabled);
+bool IsDebugLogEnabled();
+// Closes the current log files, removes every *.log under the log directory and
+// reopens fresh files. Files held by other processes are skipped.
+void ClearLogFiles();
+
 #define LOG_TRACE(...) SPDLOG_LOGGER_TRACE(get_logger(), __VA_ARGS__)
 #define LOG_DEBUG(...) SPDLOG_LOGGER_DEBUG(get_logger(), __VA_ARGS__)
 #define LOG_INFO(...) SPDLOG_LOGGER_INFO(get_logger(), __VA_ARGS__)

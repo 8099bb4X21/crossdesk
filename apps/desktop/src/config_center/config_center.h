@@ -104,6 +104,8 @@ class ConfigCenter {
   int SetNetworkAccess(bool enable_ip, bool ip_only);
   // The Windows transport host stores this even though it has no LAN listener.
   int SetDesktopRealtimeRateControl(bool enabled);
+  // Local diagnostic switch; not shared with hosts.
+  int SetDebugLog(bool enabled);
   int SetVideoEncodeFormat(VIDEO_ENCODE_FORMAT video_encode_format);
   int SetTurnMode(TURN_MODE turn_mode);
   int SetForceRelay(bool force_relay);
@@ -195,6 +197,7 @@ class ConfigCenter {
   int GetVideoEncodeFormatIndex() const;
   MiniRtcVideoCodec GetPreferredVideoCodec() const;
   bool IsDesktopRealtimeRateControlEnabled() const { return desktop_realtime_rate_control_.load(); }
+  bool IsDebugLogEnabled() const { return debug_log_.load(); }
   MiniRtcDesktopEncodingMode GetDesktopEncodingMode() const {
     return IsDesktopRealtimeRateControlEnabled() ? MiniRtcDesktopEncodingModeLowLoad
                                                 : MiniRtcDesktopEncodingModeEncoderDefault;
@@ -281,6 +284,7 @@ class ConfigCenter {
   bool enable_ip_direct_ = true;
   std::atomic<bool> ip_direct_only_{false};
   std::atomic<bool> desktop_realtime_rate_control_{true};
+  std::atomic<bool> debug_log_{false};
   VIDEO_ENCODE_FORMAT video_encode_format_ = VIDEO_ENCODE_FORMAT::H265;
   TURN_MODE turn_mode_ = TURN_MODE::AUTO_UDP_TCP;
   static constexpr int kDefaultDirectStartBitrateBps = 2'500'000;

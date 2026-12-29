@@ -205,6 +205,8 @@ export global UiStrings {
     in-out property <string> slint-backend-hint;
     in-out property <string> desktop-rate-control-hint: "Prefer low-load encoding for new desktop connections when supported. Existing connections keep their settings.";
     in-out property <string> desktop-rate-control: "Low-load encoding";
+    in-out property <string> debug-log: "Write debug logs";
+    in-out property <string> debug-log-hint: "Record verbose diagnostics to the log files. Turning it off also clears the existing logs.";
     in-out property <string> clipboard-sync: "Clipboard sync";
     in-out property <string> clipboard-sync-hint: "Allow two-way sync of copied text and files. Use the toolbar to turn it off for individual devices.";
     in-out property <string> pause-video-when-minimized: "Pause video when minimized";
@@ -1004,6 +1006,7 @@ export component MainWindow inherits Window {
     callback read-all-announcements;
     callback load-more-announcements;
     in property <bool> update-available: false;
+    in property <bool> update-check-visible: true;
     in property <UpdateDownloadState> update-download-state: idle;
     in property <int> update-download-progress: 0;
     in property <bool> update-install-available: false;
@@ -1108,6 +1111,7 @@ export component MainWindow inherits Window {
     in-out property <bool> save-remote-previews: true;
     in-out property <bool> confirm-file-transfer-close: true;
     in-out property <bool> desktop-realtime-rate-control: true;
+    in-out property <bool> debug-log: false;
     in-out property <bool> clipboard-sync-enabled: true;
     in-out property <bool> pause-video-when-minimized: true;
     // Show the preference on every platform; only adapted hosts can change it.
@@ -3915,7 +3919,7 @@ export component MainWindow inherits Window {
                         }
                         SettingsGroup {
                             title: GalleryStrings.texts[115];
-                            rows: 3 + (root.auto-virtual-display-available ? 1 : 0);
+                            rows: 4 + (root.auto-virtual-display-available ? 1 : 0);
                             SettingsRow {
                                 label: UiStrings.codec; enabled: !root.settings-session-active;
                                 label-reserve: codec-select.width + 28px;
@@ -3931,6 +3935,13 @@ export component MainWindow inherits Window {
                                 checked <=> root.desktop-realtime-rate-control;
                                 hover-changed(show, px, py) => {
                                     root.update-toggle-hint(UiStrings.desktop-rate-control-hint, show, px, py);
+                                }
+                            }
+                            SettingsHintToggleRow {
+                                label: UiStrings.debug-log;
+                                checked <=> root.debug-log;
+                                hover-changed(show, px, py) => {
+                                    root.update-toggle-hint(UiStrings.debug-log-hint, show, px, py);
                                 }
                             }
                             SettingsHintToggleRow {
@@ -4732,7 +4743,7 @@ export component MainWindow inherits Window {
                         clicked => { root.open-download(); root.about-open = false; root.update-open = true; }
                         about-update-button-metrics := Text { visible: false; text: root.update-action-text; font-size: 12px; }
                     }
-                    SettingsButton {
+                    if root.update-check-visible: SettingsButton {
                         width: max(116px, check-button-metrics.preferred-width + 24px);
                         text: UiStrings.check-for-updates;
                         enabled: root.update-check-status != UpdateCheckStatus.checking;

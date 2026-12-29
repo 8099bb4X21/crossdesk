@@ -16,6 +16,38 @@
     "ar"
   ],
   "strings": {
+    "写入调试日志": {
+      "zh-Hans": "写入调试日志",
+      "en": "Write debug logs",
+      "ru": "Записывать отладочные журналы",
+      "zh-Hant": "寫入除錯日誌",
+      "ja": "デバッグログを書き込む",
+      "ko": "디버그 로그 기록",
+      "de": "Debug-Protokolle schreiben",
+      "fr": "Écrire les journaux de débogage",
+      "es": "Escribir registros de depuración",
+      "pt-BR": "Gravar registros de depuração",
+      "tr": "Hata ayıklama günlüklerini yaz",
+      "he": "כתיבת יומני ניפוי באגים",
+      "vi": "Ghi nhật ký gỡ lỗi",
+      "ar": "كتابة سجلات التصحيح"
+    },
+    "把详细诊断信息写入日志文件；关闭时会一并清空已有日志。": {
+      "zh-Hans": "把详细诊断信息写入日志文件；关闭时会一并清空已有日志。",
+      "en": "Record verbose diagnostics to the log files. Turning it off also clears the existing logs.",
+      "ru": "Записывать подробную диагностику в журналы. При отключении существующие журналы удаляются.",
+      "zh-Hant": "把詳細診斷資訊寫入日誌檔；關閉時會一併清空已有日誌。",
+      "ja": "詳細な診断情報をログファイルに書き込みます。オフにすると既存のログも削除されます。",
+      "ko": "자세한 진단 정보를 로그 파일에 기록합니다. 끄면 기존 로그도 지워집니다.",
+      "de": "Ausführliche Diagnosen in die Protokolldateien schreiben. Beim Ausschalten werden vorhandene Protokolle gelöscht.",
+      "fr": "Enregistrer des diagnostics détaillés dans les journaux. La désactivation efface aussi les journaux existants.",
+      "es": "Registrar diagnósticos detallados en los archivos de registro. Al desactivarlo también se borran los registros existentes.",
+      "pt-BR": "Registrar diagnósticos detalhados nos arquivos de log. Desativar também apaga os logs existentes.",
+      "tr": "Ayrıntılı tanılama bilgilerini günlük dosyalarına yaz. Kapatıldığında mevcut günlükler de silinir.",
+      "he": "כתיבת מידע אבחון מפורט ליומנים. כיבוי האפשרות מוחק גם את היומנים הקיימים.",
+      "vi": "Ghi thông tin chẩn đoán chi tiết vào tệp nhật ký. Khi tắt, nhật ký hiện có cũng bị xóa.",
+      "ar": "تسجيل معلومات تشخيص مفصلة في ملفات السجل. عند الإيقاف تُحذف السجلات الحالية أيضًا."
+    },
     "使用摄像头挖孔区域": {
       "zh-Hans": "使用摄像头挖孔区域",
       "en": "Use camera cutout area",
@@ -24640,6 +24672,8 @@
   ],
   "platforms": {
     "desktop": [
+      "写入调试日志",
+      "把详细诊断信息写入日志文件；关闭时会一并清空已有日志。",
       "鼠标灵敏度",
       "滚轮灵敏度",
       "翻转滚轮方向",

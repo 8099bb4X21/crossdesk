@@ -38,6 +38,9 @@ class UpdateChecker {
   // when a result was consumed; failure leaves the last successful info intact.
   bool Poll(TimePoint now = Clock::now());
   void Stop();
+  // Permanently disable scheduled and manual checks. latest() stays empty and
+  // update_available() stays false, so update prompts remain hidden.
+  void Disable();
 
   Status status() const { return status_; }
   bool update_available() const { return update_available_; }
@@ -55,6 +58,7 @@ class UpdateChecker {
   unsigned int failures_ = 0;
   bool update_available_ = false;
   bool stopped_ = false;
+  bool disabled_ = false;
 };
 
 }  // namespace crossdesk

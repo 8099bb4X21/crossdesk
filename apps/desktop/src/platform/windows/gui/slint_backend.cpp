@@ -122,8 +122,10 @@ SlintBackendSelection ConfigureWindowsSlintBackend(SlintBackendPreference prefer
   if (preference != SlintBackendPreference::automatic) {
     if (_putenv_s("SLINT_BACKEND", backend) != 0)
       return {false, {}, "Unable to apply the saved Slint backend"};
-    if (preference == SlintBackendPreference::software)
-      return {true, backend, "Using saved Slint backend"};
+    // An explicit choice is authoritative. Probing a saved GPU preference used
+    // to override it with software whenever the probe missed its first frame,
+    // which silently downgraded machines whose GPU renders fine (#see report).
+    return {true, backend, "Using saved Slint backend"};
   }
 
   // Slint creates its own GL context. A successful SDL/WGL capability check

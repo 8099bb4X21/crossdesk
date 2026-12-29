@@ -14,7 +14,7 @@ UpdateChecker::UpdateChecker(std::string current_version, Fetch fetch)
 UpdateChecker::~UpdateChecker() { Stop(); }
 
 bool UpdateChecker::RequestCheck(TimePoint now) {
-  if (stopped_ || pending_.valid()) {
+  if (stopped_ || disabled_ || pending_.valid()) {
     return false;
   }
   try {
@@ -29,7 +29,7 @@ bool UpdateChecker::RequestCheck(TimePoint now) {
 }
 
 bool UpdateChecker::Poll(TimePoint now) {
-  if (stopped_) {
+  if (stopped_ || disabled_) {
     return false;
   }
   if (!pending_.valid()) {
@@ -90,6 +90,14 @@ void UpdateChecker::Stop() {
     pending_.wait();
     pending_ = {};
   }
+}
+
+void UpdateChecker::Disable() {
+  disabled_ = true;
+  Stop();
+  latest_.reset();
+  update_available_ = false;
+  status_ = Status::Idle;
 }
 
 }  // namespace crossdesk

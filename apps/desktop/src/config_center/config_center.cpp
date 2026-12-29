@@ -204,8 +204,10 @@ int ConfigCenter::Load(LoadMode mode) {
       section_, "desktop_realtime_rate_control", ini_->GetBoolValue(section_, "nvenc_single_pass", true)));
   if (ini_->Delete(section_, "nvenc_single_pass")) {
     ini_->SetBoolValue(section_, "desktop_realtime_rate_control", desktop_realtime_rate_control_.load());
+  ini_->SetBoolValue(section_, "debug_log", debug_log_.load());
     persist_config_migration = true;
   }
+  debug_log_.store(ini_->GetBoolValue(section_, "debug_log", false));
   const long codec = ini_->GetLongValue(section_, "video_encode_format", 0);
   video_encode_format_ = VideoFormatFromSetting(codec).value_or(VIDEO_ENCODE_FORMAT::H265);
   if (codec != static_cast<long>(video_encode_format_)) {
@@ -811,6 +813,13 @@ int ConfigCenter::SetDesktopRealtimeRateControl(bool enabled) {
   if (desktop_realtime_rate_control_.load() == enabled) return 0;
   if (StoreValues({{"desktop_realtime_rate_control", enabled ? "true" : "false"}}) != 0) return -1;
   desktop_realtime_rate_control_.store(enabled);
+  return 0;
+}
+
+int ConfigCenter::SetDebugLog(bool enabled) {
+  if (debug_log_.load() == enabled) return 0;
+  if (StoreValues({{"debug_log", enabled ? "true" : "false"}}) != 0) return -1;
+  debug_log_.store(enabled);
   return 0;
 }
 

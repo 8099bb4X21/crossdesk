@@ -40,6 +40,12 @@ function setup_options_and_dependencies(enable_dependencies)
         set_description("Build CrossDesk as a portable package that stores data beside the executable")
     option_end()
 
+    option("CROSSDESK_DISABLE_UPDATES")
+        set_default(false)
+        set_showmenu(true)
+        set_description("Remove the in-app updater, update checks and update prompts")
+    option_end()
+
     -- Keep options discoverable when switching back from a CLI-only build.
     if enable_dependencies == false then
         return
@@ -56,7 +62,11 @@ function setup_options_and_dependencies(enable_dependencies)
     if is_mode("debug") then
         add_defines("CROSSDESK_DEBUG", "SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_DEBUG")
     else
-        add_defines("SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_INFO")
+        -- Compile DEBUG statements in; the settings switch gates them at runtime.
+        add_defines("SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_DEBUG")
+    end
+    if is_config("CROSSDESK_DISABLE_UPDATES", true) then
+        add_defines("CROSSDESK_NO_UPDATE_CHECK=1", {public = true})
     end
 
     add_requireconfs("**.python", {version = "3.12", override = true, configs = {pgo = false}})

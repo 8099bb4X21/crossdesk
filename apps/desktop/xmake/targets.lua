@@ -774,7 +774,8 @@ function setup_targets()
         add_packages("libyuv", "tinyfiledialogs", "openssl3", "libsdl3", "nlohmann_json", "asio", "websocketpp")
         add_defines("ASIO_STANDALONE")
         add_files("apps/desktop/src/network/lan/*.cpp")
-        if not is_config("CROSSDESK_PORTABLE", true) then
+        if not is_config("CROSSDESK_PORTABLE", true) and
+            not is_config("CROSSDESK_DISABLE_UPDATES", true) then
             add_defines("CROSSDESK_HAS_UPDATER=1", {public = true})
             add_deps("updater_core")
             add_files("apps/desktop/src/updater/update_controller.cpp")
